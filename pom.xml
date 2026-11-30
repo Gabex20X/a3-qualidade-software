@@ -13,9 +13,9 @@
     <properties>
         <maven.compiler.release>21</maven.compiler.release>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-        <!-- Piso de cobertura de instrucao. Fase 1: 0.00 (so o esqueleto).
-             Sobe para 0.70 na Fase 3, quando a suite completa estiver pronta. -->
-        <cobertura.minima>0.00</cobertura.minima>
+        <!-- Piso de cobertura de instrucao (criterio de saida do plano de teste).
+             mvn verify falha se a cobertura ficar abaixo deste valor. -->
+        <cobertura.minima>0.70</cobertura.minima>
         <junit.version>5.11.3</junit.version>
         <mockito.version>5.14.2</mockito.version>
     </properties>
