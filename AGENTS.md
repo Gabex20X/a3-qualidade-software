@@ -8,13 +8,15 @@ O tema veio do pre-projeto do grupo (Way Hub); interface grafica, voz, foto de r
 ## Stack
 - Java 21, Maven, HttpServer do JDK, SQLite (sqlite-jdbc), Gson
 - Testes: JUnit 5 (+ params), Mockito, JaCoCo (piso de cobertura em `cobertura.minima` no `pom.xml`)
-- Docker Compose: `app` (sistema) e `testes` (suite); `newman` entra na Fase 4
+- Docker Compose: `app` (sistema), `testes` (suite JUnit) e, no profile `api`, `app-teste` (banco descartavel, RELOGIO_FIXO=2026-12-03) + `newman` (colecao em `postman/`)
 - CI: `.github/workflows/ci.yml`
 
 ## Comandos
 - `docker compose up --build` — sobe a API em http://localhost:8080
 - `docker compose run --rm testes` — roda a suite com cobertura
 - `mvn -B verify` — o mesmo, sem Docker (precisa de JDK 21 e Maven)
+- `docker compose --profile api up --build --abort-on-container-exit --exit-code-from newman` — testes de API
+- `bash scripts/mutacao.sh` e `bash scripts/rastreabilidade.sh` — mutacao manual e matriz casos x testes
 
 ## Codigo (`src/main/java/br/edu/financas/`)
 - `Regras` — regras puras RN-01..RN-06 (sem banco, sem relogio do sistema)

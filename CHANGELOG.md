@@ -17,3 +17,7 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e
 - Piso de cobertura de instrucao em 70% (JaCoCo).
 - Scripts de mutacao manual (21 mutantes) e de rastreabilidade casos x testes; job de mutacao no CI.
 - .gitattributes forcando LF em scripts, Dockerfile e YAML.
+- Revisao dos casos de teste; defeito DEF-01 registrado (mensagem de erro do limite fala em "valor").
+- Testes de API: colecao Postman v2.1 (65 requisicoes, CT-01 a CT-23) e environments docker/local.
+- Servicos `app-teste` (banco descartavel, RELOGIO_FIXO) e `newman` no docker-compose (profile `api`).
+- CI: job de testes de API com Newman e checagem de rastreabilidade casos x testes.

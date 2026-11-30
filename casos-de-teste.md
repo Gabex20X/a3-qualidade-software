@@ -342,7 +342,7 @@ Mensagem do 403 para F: `"familiar tem acesso somente leitura"`. As tentativas r
 | Requisito | RNF-01 |
 | Técnica | Teste de desempenho (tempo de resposta sob carga nominal) |
 | Prioridade | Baixa |
-| Pré-condição | Usuário U com 100 transações cadastradas; API em contêiner local |
+| Pré-condição | Usuário U com 100 transações cadastradas (a coleção Postman as cria num laço antes da medição); API em contêiner local |
 | Passos | Como U, `GET /usuarios/U/transacoes` |
 | Resultado esperado | 200, lista com 100 itens, `responseTime` < 300 ms |
 

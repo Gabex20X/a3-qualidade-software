@@ -11,10 +11,13 @@ e acompanhamento por familiar. O tema vem do pré-projeto do grupo; aqui o foco 
 docker compose up --build          # sobe a API em http://localhost:8080
 docker compose run --rm testes     # roda a suíte de testes com cobertura (falha abaixo de 70%)
 docker compose run --rm testes bash scripts/mutacao.sh   # teste de mutação manual
+docker compose --profile api up --build --abort-on-container-exit --exit-code-from newman   # testes de API (Newman)
 ```
 
 Sem Docker (JDK 21 + Maven): `mvn -B verify` e `java -jar target/financas-api.jar`.
 Rastreabilidade casos × testes: `bash scripts/rastreabilidade.sh`.
+
+Variáveis: `PORT` (8080), `DB_URL` (`jdbc:sqlite:dados/financas.db`) e `RELOGIO_FIXO` (ex.: `2026-12-03`, congela a data).
 
 ## Testes
 
@@ -28,7 +31,19 @@ Rastreabilidade casos × testes: `bash scripts/rastreabilidade.sh`.
 
 Cada teste cita no nome o caso de [casos-de-teste.md](casos-de-teste.md) que automatiza (`ct06_...`).
 
-Variáveis: `PORT` (8080), `DB_URL` (`jdbc:sqlite:dados/financas.db`) e `RELOGIO_FIXO` (ex.: `2026-12-03`, congela a data).
+### Testes de API (Postman + Newman)
+
+A coleção [postman/financas.postman_collection.json](postman/financas.postman_collection.json) (Postman v2.1)
+tem 65 requisições em 8 pastas, cada uma com `[CT-xx]` no nome. Cobre o CRUD completo de transações
+(criar, consultar, listar, alterar, excluir), os casos negativos (400, 401, 403, 404, 405, 409) e as regras
+de negócio vistas pela API. Cada requisição tem asserções de status e de conteúdo; uma asserção da coleção
+garante que nenhuma resposta é 500. Todas as URLs usam `{{base_url}}`.
+
+- No Docker: o serviço `newman` roda a coleção contra o `app-teste`, uma instância com banco descartável e
+  `RELOGIO_FIXO=2026-12-03`. O resultado JUnit sai em `postman/resultados/newman.xml`.
+- No Postman: importe a coleção e o environment `ambiente-local`, e suba a API com `RELOGIO_FIXO=2026-12-03`
+  e banco vazio.
+- O CT-23 (RNF-01) cria 100 transações num laço (`postman.setNextRequest`) e exige que a listagem responda em menos de 300 ms.
 
 ## Regras de negócio
 
@@ -68,7 +83,8 @@ src/test/java/br/edu/financas/   testes JUnit 5
 plano-de-teste.md                 escopo, estratégia, critérios, riscos
 casos-de-teste.md                 24 casos com técnica e rastreabilidade
 scripts/                          mutação manual e rastreabilidade
-relatorio-testes.md · postman/    (próximas fases)
+postman/                          coleção + environments (docker e local)
+relatorio-testes.md               (próxima fase)
 ```
 
 ## Uso de IA
@@ -84,6 +100,8 @@ relatorio-testes.md · postman/    (próximas fases)
 | 2 | Plano de teste | Escrever o plano (escopo, estratégia, critérios, riscos) a partir do pré-projeto e do código | _a preencher após a revisão do grupo_ | _a preencher_ |
 | 3 | Casos de teste | Derivar 15+ casos por valor-limite, partição e tabela de decisão, com rastreabilidade | Citou como exemplo um teste que não existe (`ct06_valorNosLimites`; o real é `ct06_valor_nosLimites`); usou "U" tanto para o usuário U quanto para o nível unitário; a coluna de nível ficou desatualizada depois da automação; texto ambíguo no CT-04 ("a) a e)"); não percebeu que a mensagem de erro do limite fala em "valor" (DEF-01) | Conferiu os resultados esperados contra a API (36 verificações); na revisão (27/11), corrigiu exemplo, legenda, níveis e texto, e registrou o DEF-01 |
 | 4 | Testes automatizados | Automatizar os casos em JUnit (unitário com Mockito, integração com SQLite e HTTP) e criar a mutação manual | _a preencher após a revisão do grupo_ | Suíte validada pela mutação: 21/21 mutantes detectados |
+| 5 | Coleção Postman | Criar a coleção com CRUD, negativos e asserções, rodando no Newman pelo Docker Compose | _a preencher após a revisão do grupo_ | Coleção executada contra a API (164 requisições, 0 falhas); rodando sem a data fixa, 4 asserções falharam, como esperado |
+| 6 | Workflow do CI | Adicionar o job de Newman e a checagem de rastreabilidade ao GitHub Actions | _a preencher após a revisão do grupo_ | _a preencher_ |
 
 _Os demais registros são adicionados conforme o projeto avança. Mínimo: 5 linhas, 4 tipos de artefato e 2 erros reais._
 
