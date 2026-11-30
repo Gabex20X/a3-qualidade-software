@@ -1,0 +1,2679 @@
+{
+  "info": {
+    "_postman_id": "4508df74-bd7a-57aa-9683-0ad9dc4e3ba7",
+    "name": "A3 - Financas para Idosos e Jovens",
+    "description": "Testes de API da A3 (Garantia da Qualidade de Software). Cada requisicao cita no nome o caso de teste que automatiza ([CT-xx], ver casos-de-teste.md). A API deve rodar com RELOGIO_FIXO=2026-12-03 e banco vazio. Use {{base_url}} do environment.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "event": [
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "// RNF-02: nenhuma resposta pode ser erro interno",
+          "pm.test(\"[RNF-02] nunca responde 500\", () => pm.expect(pm.response.code).to.be.below(500));"
+        ]
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "idoso_id",
+      "value": ""
+    },
+    {
+      "key": "jovem_id",
+      "value": ""
+    },
+    {
+      "key": "usuario_id",
+      "value": ""
+    },
+    {
+      "key": "f1_id",
+      "value": ""
+    },
+    {
+      "key": "f2_id",
+      "value": ""
+    },
+    {
+      "key": "f3_id",
+      "value": ""
+    },
+    {
+      "key": "terceiro_id",
+      "value": ""
+    },
+    {
+      "key": "transacao_id",
+      "value": ""
+    },
+    {
+      "key": "meta_id",
+      "value": ""
+    },
+    {
+      "key": "lote_id",
+      "value": ""
+    },
+    {
+      "key": "lote_qtd",
+      "value": ""
+    },
+    {
+      "key": "usuario_inexistente",
+      "value": "999999"
+    }
+  ],
+  "item": [
+    {
+      "name": "01 Usuarios (RF-01, RN-01)",
+      "item": [
+        {
+          "name": "[CT-01] Cadastrar usuario de 59 anos",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 201\", () => pm.response.to.have.status(201));",
+                  "pm.test(\"perfil = PADRAO\", () => pm.expect(pm.response.json().perfil).to.eql(\"PADRAO\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/usuarios",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "usuarios"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"nome\": \"Teste 59\", \"idade\": 59}"
+            }
+          }
+        },
+        {
+          "name": "[CT-01] Cadastrar Dona Maria (60 anos)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 201\", () => pm.response.to.have.status(201));",
+                  "pm.test(\"perfil = IDOSO\", () => pm.expect(pm.response.json().perfil).to.eql(\"IDOSO\"));",
+                  "pm.test(\"id numerico\", () => pm.expect(pm.response.json().id).to.be.a(\"number\"));",
+                  "pm.collectionVariables.set(\"idoso_id\", pm.response.json().id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/usuarios",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "usuarios"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"nome\": \"Dona Maria\", \"idade\": 60}"
+            }
+          }
+        },
+        {
+          "name": "[CT-01] Consultar idoso",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"perfil = IDOSO\", () => pm.expect(pm.response.json().perfil).to.eql(\"IDOSO\"));",
+                  "pm.test(\"mesmo id\", () => pm.expect(pm.response.json().id).to.eql(Number(pm.collectionVariables.get(\"idoso_id\"))));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/usuarios/{{idoso_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "usuarios",
+                "{{idoso_id}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "[CT-02] Cadastrar Neto (15 anos)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 201\", () => pm.response.to.have.status(201));",
+                  "pm.test(\"perfil = JOVEM\", () => pm.expect(pm.response.json().perfil).to.eql(\"JOVEM\"));",
+                  "pm.test(\"id numerico\", () => pm.expect(pm.response.json().id).to.be.a(\"number\"));",
+                  "pm.collectionVariables.set(\"jovem_id\", pm.response.json().id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/usuarios",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "usuarios"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"nome\": \"Neto\", \"idade\": 15}"
+            }
+          }
+        },
+        {
+          "name": "[CT-02] Cadastrar Carlos (30 anos)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 201\", () => pm.response.to.have.status(201));",
+                  "pm.test(\"perfil = PADRAO\", () => pm.expect(pm.response.json().perfil).to.eql(\"PADRAO\"));",
+                  "pm.test(\"id numerico\", () => pm.expect(pm.response.json().id).to.be.a(\"number\"));",
+                  "pm.collectionVariables.set(\"usuario_id\", pm.response.json().id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/usuarios",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "usuarios"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"nome\": \"Carlos\", \"idade\": 30}"
+            }
+          }
+        },
+        {
+          "name": "[CT-03] Idade 131 e recusada",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"mensagem de erro\", () => pm.expect(pm.response.json().erro).to.eql(\"idade deve estar entre 0 e 130\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/usuarios",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "usuarios"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"nome\": \"X\", \"idade\": 131}"
+            }
+          }
+        },
+        {
+          "name": "[CT-04] Cadastro sem nome e recusado",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"mensagem de erro\", () => pm.expect(pm.response.json().erro).to.eql(\"nome e obrigatorio\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/usuarios",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "usuarios"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"idade\": 30}"
+            }
+          }
+        },
+        {
+          "name": "[CT-04] Usuario inexistente",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 404\", () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/usuarios/999999",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "usuarios",
+                "999999"
+              ]
+            }
+          }
+        },
+        {
+          "name": "[CT-18] Cadastrar Familiar Um (35 anos)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 201\", () => pm.response.to.have.status(201));",
+                  "pm.test(\"perfil = PADRAO\", () => pm.expect(pm.response.json().perfil).to.eql(\"PADRAO\"));",
+                  "pm.test(\"id numerico\", () => pm.expect(pm.response.json().id).to.be.a(\"number\"));",
+                  "pm.collectionVariables.set(\"f1_id\", pm.response.json().id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/usuarios",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "usuarios"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"nome\": \"Familiar Um\", \"idade\": 35}"
+            }
+          }
+        },
+        {
+          "name": "[CT-18] Cadastrar Familiar Dois (35 anos)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 201\", () => pm.response.to.have.status(201));",
+                  "pm.test(\"perfil = PADRAO\", () => pm.expect(pm.response.json().perfil).to.eql(\"PADRAO\"));",
+                  "pm.test(\"id numerico\", () => pm.expect(pm.response.json().id).to.be.a(\"number\"));",
+                  "pm.collectionVariables.set(\"f2_id\", pm.response.json().id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/usuarios",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "usuarios"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"nome\": \"Familiar Dois\", \"idade\": 35}"
+            }
+          }
+        },
+        {
+          "name": "[CT-18] Cadastrar Familiar Tres (35 anos)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 201\", () => pm.response.to.have.status(201));",
+                  "pm.test(\"perfil = PADRAO\", () => pm.expect(pm.response.json().perfil).to.eql(\"PADRAO\"));",
+                  "pm.test(\"id numerico\", () => pm.expect(pm.response.json().id).to.be.a(\"number\"));",
+                  "pm.collectionVariables.set(\"f3_id\", pm.response.json().id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/usuarios",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "usuarios"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"nome\": \"Familiar Tres\", \"idade\": 35}"
+            }
+          }
+        },
+        {
+          "name": "[CT-17] Cadastrar Terceiro (35 anos)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 201\", () => pm.response.to.have.status(201));",
+                  "pm.test(\"perfil = PADRAO\", () => pm.expect(pm.response.json().perfil).to.eql(\"PADRAO\"));",
+                  "pm.test(\"id numerico\", () => pm.expect(pm.response.json().id).to.be.a(\"number\"));",
+                  "pm.collectionVariables.set(\"terceiro_id\", pm.response.json().id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/usuarios",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "usuarios"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"nome\": \"Terceiro\", \"idade\": 35}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 Transacoes - CRUD (RF-02)",
+      "item": [
+        {
+          "name": "[CT-05] Criar despesa",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 201\", () => pm.response.to.have.status(201));",
+                  "pm.test(\"tipo = DESPESA\", () => pm.expect(pm.response.json().tipo).to.eql(\"DESPESA\"));",
+                  "pm.test(\"valor = 120.5\", () => pm.expect(pm.response.json().valor).to.eql(120.5));",
+                  "pm.test(\"categoria = mercado\", () => pm.expect(pm.response.json().categoria).to.eql(\"mercado\"));",
+                  "pm.test(\"data = 2026-12-03\", () => pm.expect(pm.response.json().data).to.eql(\"2026-12-03\"));",
+                  "pm.test(\"paga = False\", () => pm.expect(pm.response.json().paga).to.eql(false));",
+                  "pm.test(\"alertaFamiliar = False\", () => pm.expect(pm.response.json().alertaFamiliar).to.eql(false));",
+                  "pm.test(\"id numerico\", () => pm.expect(pm.response.json().id).to.be.a(\"number\"));",
+                  "pm.collectionVariables.set(\"transacao_id\", pm.response.json().id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Usuario-Id",
+                "value": "{{usuario_id}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/usuarios/{{usuario_id}}/transacoes",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "usuarios",
+                "{{usuario_id}}",
+                "transacoes"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"tipo\": \"DESPESA\", \"valor\": 120.50, \"categoria\": \"Mercado\", \"descricao\": \"compras\"}"
+            }
+          }
+        },
+        {
+          "name": "[CT-05] Consultar despesa",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"categoria = mercado\", () => pm.expect(pm.response.json().categoria).to.eql(\"mercado\"));",
+                  "pm.test(\"valor = 120.5\", () => pm.expect(pm.response.json().valor).to.eql(120.5));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Usuario-Id",
+                "value": "{{usuario_id}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/transacoes/{{transacao_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "transacoes",
+                "{{transacao_id}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "[CT-05] Listar transacoes do usuario",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"lista contem a despesa\", () => {",
+                  "  const id = Number(pm.collectionVariables.get(\"transacao_id\"));",
+                  "  pm.expect(pm.response.json().map(t => t.id)).to.include(id);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Usuario-Id",
+                "value": "{{usuario_id}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/usuarios/{{usuario_id}}/transacoes",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "usuarios",
+                "{{usuario_id}}",
+                "transacoes"
+              ]
+            }
+          }
+        },
+        {
+          "name": "[CT-10] Alterar despesa",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"valor = 80\", () => pm.expect(pm.response.json().valor).to.eql(80));",
+                  "pm.test(\"categoria = lazer\", () => pm.expect(pm.response.json().categoria).to.eql(\"lazer\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "X-Usuario-Id",
+                "value": "{{usuario_id}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/transacoes/{{transacao_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "transacoes",
+                "{{transacao_id}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"tipo\": \"DESPESA\", \"valor\": 80.00, \"categoria\": \"lazer\"}"
+            }
+          }
+        },
+        {
+          "name": "[CT-10] Excluir despesa",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 204\", () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "X-Usuario-Id",
+                "value": "{{usuario_id}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/transacoes/{{transacao_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "transacoes",
+                "{{transacao_id}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "[CT-10] Consultar despesa excluida",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 404\", () => pm.response.to.have.status(404));",
+                  "pm.test(\"corpo tem erro\", () => pm.expect(pm.response.json()).to.have.property(\"erro\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Usuario-Id",
+                "value": "{{usuario_id}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/transacoes/{{transacao_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "transacoes",
+                "{{transacao_id}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "[CT-10] Excluir despesa ja excluida",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 404\", () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "X-Usuario-Id",
+                "value": "{{usuario_id}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/transacoes/{{transacao_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "transacoes",
+                "{{transacao_id}}"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "03 Valor e data (RV-01, RV-02)",
+      "item": [
+        {
+          "name": "[CT-06] Valor 0.00 e recusado",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"mensagem de erro\", () => pm.expect(pm.response.json().erro).to.eql(\"valor deve estar entre 0.01 e 1000000.00\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Usuario-Id",
+                "value": "{{usuario_id}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/usuarios/{{usuario_id}}/transacoes",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "usuarios",
+                "{{usuario_id}}",
+                "transacoes"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"tipo\": \"DESPESA\", \"valor\": 0.00, \"categoria\": \"teste\"}"
+            }
+          }
+        },
+        {
+          "name": "[CT-06] Valor 0.01 e aceito",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 201\", () => pm.response.to.have.status(201));",
+                  "pm.test(\"valor = 0.01\", () => pm.expect(pm.response.json().valor).to.eql(0.01));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Usuario-Id",
+                "value": "{{usuario_id}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/usuarios/{{usuario_id}}/transacoes",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "usuarios",
+                "{{usuario_id}}",
+                "transacoes"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"tipo\": \"DESPESA\", \"valor\": 0.01, \"categoria\": \"teste\"}"
+            }
+          }
+        },
+        {
+          "name": "[CT-06] Valor 1000000.00 e aceito",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 201\", () => pm.response.to.have.status(201));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Usuario-Id",
+                "value": "{{usuario_id}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/usuarios/{{usuario_id}}/transacoes",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "usuarios",
+                "{{usuario_id}}",
+                "transacoes"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"tipo\": \"DESPESA\", \"valor\": 1000000.00, \"categoria\": \"teste\"}"
+            }
+          }
+        },
+        {
+          "name": "[CT-06] Valor 1000000.01 e recusado",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"mensagem de erro\", () => pm.expect(pm.response.json().erro).to.eql(\"valor deve estar entre 0.01 e 1000000.00\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Usuario-Id",
+                "value": "{{usuario_id}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/usuarios/{{usuario_id}}/transacoes",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "usuarios",
+                "{{usuario_id}}",
+                "transacoes"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"tipo\": \"DESPESA\", \"valor\": 1000000.01, \"categoria\": \"teste\"}"
+            }
+          }
+        },
+        {
+          "name": "[CT-07] Valor com 3 casas decimais e recusado",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"mensagem de erro\", () => pm.expect(pm.response.json().erro).to.eql(\"valor deve ter no maximo 2 casas decimais\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Usuario-Id",
+                "value": "{{usuario_id}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/usuarios/{{usuario_id}}/transacoes",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "usuarios",
+                "{{usuario_id}}",
+                "transacoes"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"tipo\": \"DESPESA\", \"valor\": 10.001, \"categoria\": \"teste\"}"
+            }
+          }
+        },
+        {
+          "name": "[CT-08] Data de hoje e aceita",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 201\", () => pm.response.to.have.status(201));",
+                  "pm.test(\"data = 2026-12-03\", () => pm.expect(pm.response.json().data).to.eql(\"2026-12-03\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Usuario-Id",
+                "value": "{{usuario_id}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/usuarios/{{usuario_id}}/transacoes",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "usuarios",
+                "{{usuario_id}}",
+                "transacoes"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"tipo\": \"DESPESA\", \"valor\": 10.00, \"categoria\": \"teste\", \"data\": \"2026-12-03\"}"
+            }
+          }
+        },
+        {
+          "name": "[CT-08] Data de amanha e recusada",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"mensagem de erro\", () => pm.expect(pm.response.json().erro).to.eql(\"data nao pode ser futura\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Usuario-Id",
+                "value": "{{usuario_id}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/usuarios/{{usuario_id}}/transacoes",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "usuarios",
+                "{{usuario_id}}",
+                "transacoes"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"tipo\": \"DESPESA\", \"valor\": 10.00, \"categoria\": \"teste\", \"data\": \"2026-12-04\"}"
+            }
+          }
+        },
+        {
+          "name": "[CT-09] Receita com vencimento e recusada",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"mensagem de erro\", () => pm.expect(pm.response.json().erro).to.eql(\"vencimento so se aplica a despesas\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Usuario-Id",
+                "value": "{{usuario_id}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/usuarios/{{usuario_id}}/transacoes",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "usuarios",
+                "{{usuario_id}}",
+                "transacoes"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"tipo\": \"RECEITA\", \"valor\": 10.00, \"categoria\": \"teste\", \"vencimento\": \"2026-12-10\"}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "04 Orcamento e contas (RN-02, RN-03)",
+      "item": [
+        {
+          "name": "[CT-11] Definir orcamento de saude em 100.00",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"categoria = saude\", () => pm.expect(pm.response.json().categoria).to.eql(\"saude\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "X-Usuario-Id",
+                "value": "{{usuario_id}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/usuarios/{{usuario_id}}/orcamentos",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "usuarios",
+                "{{usuario_id}}",
+                "orcamentos"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"categoria\": \"saude\", \"limite\": 100.00}"
+            }
+          }
+        },
+        {
+          "name": "[CT-11] Lancar 80.00 em saude",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 201\", () => pm.response.to.have.status(201));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Usuario-Id",
+                "value": "{{usuario_id}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/usuarios/{{usuario_id}}/transacoes",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "usuarios",
+                "{{usuario_id}}",
+                "transacoes"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"tipo\": \"DESPESA\", \"valor\": 80.00, \"categoria\": \"saude\"}"
+            }
+          }
+        },
+        {
+          "name": "[CT-11] Orcamento em ATENCAO com 80%",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"orcamento de saude: ATENCAO\", () => {",
+                  "  const saude = pm.response.json().find(o => o.categoria === \"saude\");",
+                  "  pm.expect(saude.status).to.eql(\"ATENCAO\");",
+                  "  pm.expect(saude.gasto).to.eql(80);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Usuario-Id",
+                "value": "{{usuario_id}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/usuarios/{{usuario_id}}/orcamentos",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "usuarios",
+                "{{usuario_id}}",
+                "orcamentos"
+              ]
+            }
+          }
+        },
+        {
+          "name": "[CT-11] Lancar mais 20.01 em saude",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 201\", () => pm.response.to.have.status(201));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Usuario-Id",
+                "value": "{{usuario_id}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/usuarios/{{usuario_id}}/transacoes",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "usuarios",
+                "{{usuario_id}}",
+                "transacoes"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"tipo\": \"DESPESA\", \"valor\": 20.01, \"categoria\": \"saude\"}"
+            }
+          }
+        },
+        {
+          "name": "[CT-11] Orcamento ESTOURADO acima de 100%",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"orcamento de saude: ESTOURADO\", () => {",
+                  "  const saude = pm.response.json().find(o => o.categoria === \"saude\");",
+                  "  pm.expect(saude.status).to.eql(\"ESTOURADO\");",
+                  "  pm.expect(saude.gasto).to.eql(100.01);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Usuario-Id",
+                "value": "{{usuario_id}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/usuarios/{{usuario_id}}/orcamentos",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "usuarios",
+                "{{usuario_id}}",
+                "orcamentos"
+              ]
+            }
+          }
+        },
+        {
+          "name": "[CT-12] Limite zero e recusado",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 400\", () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "X-Usuario-Id",
+                "value": "{{usuario_id}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/usuarios/{{usuario_id}}/orcamentos",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "usuarios",
+                "{{usuario_id}}",
+                "orcamentos"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"categoria\": \"saude\", \"limite\": 0}"
+            }
+          }
+        },
+        {
+          "name": "[CT-13] Conta vencendo em 3 dias",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 201\", () => pm.response.to.have.status(201));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Usuario-Id",
+                "value": "{{jovem_id}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/usuarios/{{jovem_id}}/transacoes",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "usuarios",
+                "{{jovem_id}}",
+                "transacoes"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"tipo\": \"DESPESA\", \"valor\": 50.00, \"categoria\": \"luz\", \"vencimento\": \"2026-12-06\"}"
+            }
+          }
+        },
+        {
+          "name": "[CT-13] Conta vencida ontem",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 201\", () => pm.response.to.have.status(201));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Usuario-Id",
+                "value": "{{jovem_id}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/usuarios/{{jovem_id}}/transacoes",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "usuarios",
+                "{{jovem_id}}",
+                "transacoes"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"tipo\": \"DESPESA\", \"valor\": 50.00, \"categoria\": \"agua\", \"vencimento\": \"2026-12-02\"}"
+            }
+          }
+        },
+        {
+          "name": "[CT-13] Conta vencendo em 4 dias",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 201\", () => pm.response.to.have.status(201));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Usuario-Id",
+                "value": "{{jovem_id}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/usuarios/{{jovem_id}}/transacoes",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "usuarios",
+                "{{jovem_id}}",
+                "transacoes"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"tipo\": \"DESPESA\", \"valor\": 50.00, \"categoria\": \"gas\", \"vencimento\": \"2026-12-07\"}"
+            }
+          }
+        },
+        {
+          "name": "[CT-13] Listar contas com a situacao",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"ordenadas por vencimento, com a situacao certa\", () => {",
+                  "  const contas = pm.response.json();",
+                  "  pm.expect(contas.map(c => c.vencimento)).to.eql([\"2026-12-02\", \"2026-12-06\", \"2026-12-07\"]);",
+                  "  pm.expect(contas.map(c => c.status)).to.eql([\"ATRASADA\", \"A_VENCER\", \"EM_DIA\"]);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Usuario-Id",
+                "value": "{{jovem_id}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/usuarios/{{jovem_id}}/contas",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "usuarios",
+                "{{jovem_id}}",
+                "contas"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "05 Alerta e metas (RN-04, RN-06)",
+      "item": [
+        {
+          "name": "[CT-15] Despesa de idoso de 500.00 nao alerta",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 201\", () => pm.response.to.have.status(201));",
+                  "pm.test(\"alertaFamiliar = False\", () => pm.expect(pm.response.json().alertaFamiliar).to.eql(false));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Usuario-Id",
+                "value": "{{idoso_id}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/usuarios/{{idoso_id}}/transacoes",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "usuarios",
+                "{{idoso_id}}",
+                "transacoes"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"tipo\": \"DESPESA\", \"valor\": 500.00, \"categoria\": \"saude\"}"
+            }
+          }
+        },
+        {
+          "name": "[CT-15] Despesa de idoso de 500.01 alerta",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 201\", () => pm.response.to.have.status(201));",
+                  "pm.test(\"alertaFamiliar = True\", () => pm.expect(pm.response.json().alertaFamiliar).to.eql(true));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Usuario-Id",
+                "value": "{{idoso_id}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/usuarios/{{idoso_id}}/transacoes",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "usuarios",
+                "{{idoso_id}}",
+                "transacoes"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"tipo\": \"DESPESA\", \"valor\": 500.01, \"categoria\": \"saude\"}"
+            }
+          }
+        },
+        {
+          "name": "[CT-16] Despesa alta de jovem nao alerta",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 201\", () => pm.response.to.have.status(201));",
+                  "pm.test(\"alertaFamiliar = False\", () => pm.expect(pm.response.json().alertaFamiliar).to.eql(false));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Usuario-Id",
+                "value": "{{jovem_id}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/usuarios/{{jovem_id}}/transacoes",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "usuarios",
+                "{{jovem_id}}",
+                "transacoes"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"tipo\": \"DESPESA\", \"valor\": 9000.00, \"categoria\": \"viagem\"}"
+            }
+          }
+        },
+        {
+          "name": "[CT-21] Criar meta de 100.00",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 201\", () => pm.response.to.have.status(201));",
+                  "pm.test(\"percentual = 0\", () => pm.expect(pm.response.json().percentual).to.eql(0));",
+                  "pm.test(\"status = EM_ANDAMENTO\", () => pm.expect(pm.response.json().status).to.eql(\"EM_ANDAMENTO\"));",
+                  "pm.test(\"id numerico\", () => pm.expect(pm.response.json().id).to.be.a(\"number\"));",
+                  "pm.collectionVariables.set(\"meta_id\", pm.response.json().id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Usuario-Id",
+                "value": "{{usuario_id}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/usuarios/{{usuario_id}}/metas",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "usuarios",
+                "{{usuario_id}}",
+                "metas"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"descricao\": \"Reserva\", \"valorAlvo\": 100.00}"
+            }
+          }
+        },
+        {
+          "name": "[CT-21] Aporte de 99.99",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"percentual = 99\", () => pm.expect(pm.response.json().percentual).to.eql(99));",
+                  "pm.test(\"status = EM_ANDAMENTO\", () => pm.expect(pm.response.json().status).to.eql(\"EM_ANDAMENTO\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Usuario-Id",
+                "value": "{{usuario_id}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/metas/{{meta_id}}/aportes",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "metas",
+                "{{meta_id}}",
+                "aportes"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"valor\": 99.99}"
+            }
+          }
+        },
+        {
+          "name": "[CT-21] Aporte de 0.01 conclui a meta",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"percentual = 100\", () => pm.expect(pm.response.json().percentual).to.eql(100));",
+                  "pm.test(\"status = CONCLUIDA\", () => pm.expect(pm.response.json().status).to.eql(\"CONCLUIDA\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Usuario-Id",
+                "value": "{{usuario_id}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/metas/{{meta_id}}/aportes",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "metas",
+                "{{meta_id}}",
+                "aportes"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"valor\": 0.01}"
+            }
+          }
+        },
+        {
+          "name": "[CT-21] Aporte em meta inexistente",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 404\", () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Usuario-Id",
+                "value": "{{usuario_id}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/metas/999999/aportes",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "metas",
+                "999999",
+                "aportes"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"valor\": 1}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "06 Familiares e permissoes (RN-05, RF-08)",
+      "item": [
+        {
+          "name": "[CT-18] Vincular familiar 1",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 201\", () => pm.response.to.have.status(201));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Usuario-Id",
+                "value": "{{idoso_id}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/usuarios/{{idoso_id}}/familiares",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "usuarios",
+                "{{idoso_id}}",
+                "familiares"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"familiarId\": {{f1_id}}}"
+            }
+          }
+        },
+        {
+          "name": "[CT-18] Vincular familiar 2",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 201\", () => pm.response.to.have.status(201));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Usuario-Id",
+                "value": "{{idoso_id}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/usuarios/{{idoso_id}}/familiares",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "usuarios",
+                "{{idoso_id}}",
+                "familiares"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"familiarId\": {{f2_id}}}"
+            }
+          }
+        },
+        {
+          "name": "[CT-18] Terceiro familiar e recusado",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 409\", () => pm.response.to.have.status(409));",
+                  "pm.test(\"mensagem de erro\", () => pm.expect(pm.response.json().erro).to.eql(\"limite de 2 familiares atingido\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Usuario-Id",
+                "value": "{{idoso_id}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/usuarios/{{idoso_id}}/familiares",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "usuarios",
+                "{{idoso_id}}",
+                "familiares"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"familiarId\": {{f3_id}}}"
+            }
+          }
+        },
+        {
+          "name": "[CT-18] Familiar repetido e recusado",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 409\", () => pm.response.to.have.status(409));",
+                  "pm.test(\"mensagem de erro\", () => pm.expect(pm.response.json().erro).to.eql(\"familiar ja vinculado\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Usuario-Id",
+                "value": "{{idoso_id}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/usuarios/{{idoso_id}}/familiares",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "usuarios",
+                "{{idoso_id}}",
+                "familiares"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"familiarId\": {{f1_id}}}"
+            }
+          }
+        },
+        {
+          "name": "[CT-19] Idoso nao pode ser familiar de si mesmo",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"mensagem de erro\", () => pm.expect(pm.response.json().erro).to.eql(\"usuario nao pode ser familiar de si mesmo\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Usuario-Id",
+                "value": "{{idoso_id}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/usuarios/{{idoso_id}}/familiares",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "usuarios",
+                "{{idoso_id}}",
+                "familiares"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"familiarId\": {{idoso_id}}}"
+            }
+          }
+        },
+        {
+          "name": "[CT-19] Jovem nao vincula familiares",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"mensagem de erro\", () => pm.expect(pm.response.json().erro).to.eql(\"apenas usuarios idosos podem vincular familiares\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Usuario-Id",
+                "value": "{{jovem_id}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/usuarios/{{jovem_id}}/familiares",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "usuarios",
+                "{{jovem_id}}",
+                "familiares"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"familiarId\": {{f3_id}}}"
+            }
+          }
+        },
+        {
+          "name": "[CT-17] Familiar le as transacoes do idoso",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"ve as 2 despesas do idoso\", () => pm.expect(pm.response.json().length).to.eql(2));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Usuario-Id",
+                "value": "{{f1_id}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/usuarios/{{idoso_id}}/transacoes",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "usuarios",
+                "{{idoso_id}}",
+                "transacoes"
+              ]
+            }
+          }
+        },
+        {
+          "name": "[CT-17] Familiar nao lanca despesa para o idoso",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 403\", () => pm.response.to.have.status(403));",
+                  "pm.test(\"mensagem de erro\", () => pm.expect(pm.response.json().erro).to.eql(\"familiar tem acesso somente leitura\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Usuario-Id",
+                "value": "{{f1_id}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/usuarios/{{idoso_id}}/transacoes",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "usuarios",
+                "{{idoso_id}}",
+                "transacoes"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"tipo\": \"DESPESA\", \"valor\": 10.00, \"categoria\": \"teste\"}"
+            }
+          }
+        },
+        {
+          "name": "[CT-17] Familiar nao altera orcamento do idoso",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 403\", () => pm.response.to.have.status(403));",
+                  "pm.test(\"mensagem de erro\", () => pm.expect(pm.response.json().erro).to.eql(\"familiar tem acesso somente leitura\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "X-Usuario-Id",
+                "value": "{{f2_id}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/usuarios/{{idoso_id}}/orcamentos",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "usuarios",
+                "{{idoso_id}}",
+                "orcamentos"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"categoria\": \"saude\", \"limite\": 10}"
+            }
+          }
+        },
+        {
+          "name": "[CT-17] Terceiro nao le dados do idoso",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 403\", () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Usuario-Id",
+                "value": "{{terceiro_id}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/usuarios/{{idoso_id}}/transacoes",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "usuarios",
+                "{{idoso_id}}",
+                "transacoes"
+              ]
+            }
+          }
+        },
+        {
+          "name": "[CT-18] Familiar recusado nao le dados do idoso",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 403\", () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Usuario-Id",
+                "value": "{{f3_id}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/usuarios/{{idoso_id}}/transacoes",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "usuarios",
+                "{{idoso_id}}",
+                "transacoes"
+              ]
+            }
+          }
+        },
+        {
+          "name": "[CT-17] Idoso continua com 2 despesas",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"nada foi alterado pelas tentativas recusadas\", () => pm.expect(pm.response.json().length).to.eql(2));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Usuario-Id",
+                "value": "{{idoso_id}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/usuarios/{{idoso_id}}/transacoes",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "usuarios",
+                "{{idoso_id}}",
+                "transacoes"
+              ]
+            }
+          }
+        },
+        {
+          "name": "[CT-20] Sem cabecalho X-Usuario-Id",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 401\", () => pm.response.to.have.status(401));",
+                  "pm.test(\"mensagem de erro\", () => pm.expect(pm.response.json().erro).to.eql(\"informe o cabecalho X-Usuario-Id\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/usuarios/{{usuario_id}}/transacoes",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "usuarios",
+                "{{usuario_id}}",
+                "transacoes"
+              ]
+            }
+          }
+        },
+        {
+          "name": "[CT-20] Cabecalho de usuario inexistente",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 401\", () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Usuario-Id",
+                "value": "{{usuario_inexistente}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/usuarios/{{usuario_id}}/transacoes",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "usuarios",
+                "{{usuario_id}}",
+                "transacoes"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "07 Robustez (RNF-02)",
+      "item": [
+        {
+          "name": "[CT-22] JSON malformado",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"mensagem de erro\", () => pm.expect(pm.response.json().erro).to.eql(\"JSON invalido\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/usuarios",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "usuarios"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{nao json"
+            }
+          }
+        },
+        {
+          "name": "[CT-22] Valor enviado como texto",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"mensagem de erro\", () => pm.expect(pm.response.json().erro).to.eql(\"valor deve ser numerico\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Usuario-Id",
+                "value": "{{usuario_id}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/usuarios/{{usuario_id}}/transacoes",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "usuarios",
+                "{{usuario_id}}",
+                "transacoes"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"tipo\": \"DESPESA\", \"valor\": \"abc\", \"categoria\": \"teste\"}"
+            }
+          }
+        },
+        {
+          "name": "[CT-22] Metodo nao suportado",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 405\", () => pm.response.to.have.status(405));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/usuarios/{{usuario_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "usuarios",
+                "{{usuario_id}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "[CT-22] Rota inexistente",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 404\", () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/rota-inexistente",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "rota-inexistente"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "08 Desempenho (RNF-01)",
+      "item": [
+        {
+          "name": "[CT-23] Cadastrar usuario do lote",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 201\", () => pm.response.to.have.status(201));",
+                  "pm.test(\"id numerico\", () => pm.expect(pm.response.json().id).to.be.a(\"number\"));",
+                  "pm.collectionVariables.set(\"lote_id\", pm.response.json().id);",
+                  "pm.collectionVariables.set(\"lote_qtd\", 0);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/usuarios",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "usuarios"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"nome\": \"Lote\", \"idade\": 40}"
+            }
+          }
+        },
+        {
+          "name": "[CT-23] Popular 100 transacoes",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 201\", () => pm.response.to.have.status(201));",
+                  "const qtd = Number(pm.collectionVariables.get(\"lote_qtd\")) + 1;",
+                  "pm.collectionVariables.set(\"lote_qtd\", qtd);",
+                  "if (qtd < 100) { postman.setNextRequest(\"[CT-23] Popular 100 transacoes\"); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Usuario-Id",
+                "value": "{{lote_id}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/usuarios/{{lote_id}}/transacoes",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "usuarios",
+                "{{lote_id}}",
+                "transacoes"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"tipo\": \"DESPESA\", \"valor\": 1.00, \"categoria\": \"lote\"}"
+            }
+          }
+        },
+        {
+          "name": "[CT-23] Listar 100 transacoes em menos de 300 ms",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"lista com 100 itens\", () => pm.expect(pm.response.json().length).to.eql(100));",
+                  "pm.test(\"RNF-01: resposta em menos de 300 ms\", () => pm.expect(pm.response.responseTime).to.be.below(300));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Usuario-Id",
+                "value": "{{lote_id}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/usuarios/{{lote_id}}/transacoes",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "usuarios",
+                "{{lote_id}}",
+                "transacoes"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
