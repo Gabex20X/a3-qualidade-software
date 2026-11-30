@@ -4,6 +4,7 @@ WORKDIR /app
 COPY pom.xml .
 RUN mvn -B -q dependency:go-offline
 COPY src ./src
+COPY scripts ./scripts
 CMD ["mvn", "-B", "verify"]
 
 # Estagio 2: empacota o jar (sem rodar testes; eles rodam no servico "testes").
