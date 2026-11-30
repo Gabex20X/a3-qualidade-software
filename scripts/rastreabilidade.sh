@@ -16,7 +16,8 @@ for n in $casos; do
   qtd_junit=$(printf "%s" "$junit" | grep -c . || true)
   qtd_postman=0
   if ls postman/*.json >/dev/null 2>&1; then
-    qtd_postman=$(grep -ho "\[CT-${n}\]" postman/*.json | wc -l | tr -d ' ')
+    # conta so os nomes das requisicoes ("name": "[CT-xx] ..."), nao as mencoes dentro dos scripts
+    qtd_postman=$(grep -hoE "\"name\": \"\[CT-${n}\]" postman/*.json | wc -l | tr -d ' ')
   fi
   nomes=$(printf "%s" "$junit" | head -3 | tr '\n' ' ')
   printf "%-6s %-7s %-7s %s\n" "CT-$n" "$qtd_junit" "$qtd_postman" "$nomes"
