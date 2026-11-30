@@ -31,6 +31,30 @@ jobs:
             target/surefire-reports/
             target/site/jacoco/
 
+  mutacao:
+    name: Teste de mutacao manual
+    runs-on: ubuntu-latest
+    needs: build-e-testes
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+
+      # Falha se algum mutante sobreviver (a suite nao detectou o defeito injetado)
+      - name: scripts/mutacao.sh
+        run: bash scripts/mutacao.sh
+
+      - name: Publicar relatorio de mutacao
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: relatorio-mutacao
+          path: target/mutacao.txt
+
   docker:
     name: Suite dentro do Docker Compose
     runs-on: ubuntu-latest
