@@ -19,6 +19,38 @@ services:
     volumes:
       - m2:/root/.m2
 
+  # Testes de API: uma instancia so para o Newman, com banco descartavel e data fixa
+  # (RELOGIO_FIXO), para os resultados nao dependerem do dia em que a suite roda.
+  # Uso: docker compose --profile api up --build --abort-on-container-exit --exit-code-from newman
+  app-teste:
+    build:
+      context: .
+      target: app
+    profiles: ["api"]
+    environment:
+      PORT: "8080"
+      DB_URL: "jdbc:sqlite:/tmp/api-teste.db"
+      RELOGIO_FIXO: "2026-12-03"
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'exec 3<>/dev/tcp/127.0.0.1/8080' || exit 1"]
+      interval: 2s
+      timeout: 2s
+      retries: 30
+
+  newman:
+    image: postman/newman:6-alpine
+    profiles: ["api"]
+    depends_on:
+      app-teste:
+        condition: service_healthy
+    volumes:
+      - ./postman:/etc/newman
+    command: >-
+      run financas.postman_collection.json
+      -e ambiente-docker.postman_environment.json
+      --reporters cli,junit
+      --reporter-junit-export resultados/newman.xml
+
 volumes:
   dados:
   m2:

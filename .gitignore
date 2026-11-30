@@ -1,4 +1,5 @@
 target/
+postman/resultados/
 dados/
 *.db
 .env
