@@ -3,7 +3,7 @@
 API REST de gestão financeira pessoal com regras adaptadas ao perfil do usuário (idoso, jovem ou padrão)
 e acompanhamento por familiar. O tema vem do pré-projeto do grupo; aqui o foco é **testar** o sistema.
 
-> Integrantes: Gabriel Freitas (1292511102), João Vitor (1292518870), Eduardo Borba (), Henrique Jacques () e Matheus Silveira
+> Integrantes: Gabriel Freitas (1292511102), João Vitor (1292518870), Eduardo Borba (1292518928), Henrique Jacques (1292627280) e Matheus Silveira (1292511271)
 
 ## Como rodar (só precisa do Docker)
 
