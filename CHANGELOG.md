@@ -13,3 +13,7 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e
 - Workflow do GitHub Actions (build, testes, cobertura e suite no Docker).
 - Plano de teste: escopo e fora de escopo, 8 RF, regras com valores-limite, RNF mensuraveis, criterios e riscos.
 - Casos de teste: 24 casos (CT-01 a CT-24) com tecnica, prioridade e matriz de rastreabilidade.
+- Testes automatizados: unitarios (Regras, Servico com Mockito) e de integracao (SQLite real e API via HTTP), nomeados pelo caso que automatizam.
+- Piso de cobertura de instrucao em 70% (JaCoCo).
+- Scripts de mutacao manual (21 mutantes) e de rastreabilidade casos x testes; job de mutacao no CI.
+- .gitattributes forcando LF em scripts, Dockerfile e YAML.

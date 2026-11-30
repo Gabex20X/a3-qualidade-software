@@ -9,10 +9,24 @@ e acompanhamento por familiar. O tema vem do pré-projeto do grupo; aqui o foco 
 
 ```bash
 docker compose up --build          # sobe a API em http://localhost:8080
-docker compose run --rm testes     # roda a suíte de testes com cobertura
+docker compose run --rm testes     # roda a suíte de testes com cobertura (falha abaixo de 70%)
+docker compose run --rm testes bash scripts/mutacao.sh   # teste de mutação manual
 ```
 
 Sem Docker (JDK 21 + Maven): `mvn -B verify` e `java -jar target/financas-api.jar`.
+Rastreabilidade casos × testes: `bash scripts/rastreabilidade.sh`.
+
+## Testes
+
+| Classe | Nível | O que cobre |
+|---|---|---|
+| `RegrasTest` | Unitário | Regras puras RN-01 a RN-06 e RV-01, valores-limite dos dois lados |
+| `ServicoTest` | Unitário | Casos de uso com dublê do repositório (Mockito) e relógio fixo: permissões, validações, alertas |
+| `RepositorioSqliteTest` | Integração | Persistência real em SQLite (CRUD, chave estrangeira, precisão monetária) |
+| `ServicoSqliteTest` | Integração | Serviço + banco real (orçamento, contas, vínculos) |
+| `ApiTest` | Integração | HTTP de verdade: API + serviço + SQLite (status, corpo e erros) |
+
+Cada teste cita no nome o caso de [casos-de-teste.md](casos-de-teste.md) que automatiza (`ct06_...`).
 
 Variáveis: `PORT` (8080), `DB_URL` (`jdbc:sqlite:dados/financas.db`) e `RELOGIO_FIXO` (ex.: `2026-12-03`, congela a data).
 
@@ -53,7 +67,8 @@ src/test/java/br/edu/financas/   testes JUnit 5
 .github/workflows/ci.yml          pipeline
 plano-de-teste.md                 escopo, estratégia, critérios, riscos
 casos-de-teste.md                 24 casos com técnica e rastreabilidade
-relatorio-testes.md · postman/ · scripts/   (próximas fases)
+scripts/                          mutação manual e rastreabilidade
+relatorio-testes.md · postman/    (próximas fases)
 ```
 
 ## Uso de IA
@@ -67,13 +82,17 @@ relatorio-testes.md · postman/ · scripts/   (próximas fases)
 |---|---|---|---|---|
 | 1 | Código do sistema | Gerar o esqueleto da API Java a partir do pré-projeto | Gerou ~1.270 linhas no sistema, acima da faixa de 300–700 sugerida no enunciado | _a preencher após a revisão do grupo_ |
 | 2 | Plano de teste | Escrever o plano (escopo, estratégia, critérios, riscos) a partir do pré-projeto e do código | _a preencher após a revisão do grupo_ | _a preencher_ |
-| 3 | Casos de teste | Derivar 15+ casos por valor-limite, partição e tabela de decisão, com rastreabilidade | _a preencher após a revisão do grupo_ | Os resultados esperados foram conferidos contra a API rodando (36 verificações) |
+| 3 | Casos de teste | Derivar 15+ casos por valor-limite, partição e tabela de decisão, com rastreabilidade | Citou como exemplo um teste que não existe (`ct06_valorNosLimites`; o real é `ct06_valor_nosLimites`); usou "U" tanto para o usuário U quanto para o nível unitário; a coluna de nível ficou desatualizada depois da automação; texto ambíguo no CT-04 ("a) a e)"); não percebeu que a mensagem de erro do limite fala em "valor" (DEF-01) | Conferiu os resultados esperados contra a API (36 verificações); na revisão (27/11), corrigiu exemplo, legenda, níveis e texto, e registrou o DEF-01 |
+| 4 | Testes automatizados | Automatizar os casos em JUnit (unitário com Mockito, integração com SQLite e HTTP) e criar a mutação manual | _a preencher após a revisão do grupo_ | Suíte validada pela mutação: 21/21 mutantes detectados |
 
 _Os demais registros são adicionados conforme o projeto avança. Mínimo: 5 linhas, 4 tipos de artefato e 2 erros reais._
 
 ### Testes do agente quebrados de propósito
 
-_A preencher na Fase 3 (mutação manual)._
+Todos os testes automatizados foram escritos com o agente. Antes de serem aceitos, o código foi quebrado de propósito
+em 21 pontos (`scripts/mutacao.sh`): operadores de limite (`>=` → `>`), permissões do familiar, filtro do mês,
+validação de data e exigência do cabeçalho. **Os 21 mutantes foram detectados** (a suíte ficou vermelha em todos).
+O relatório sai em `target/mutacao.txt` e no artefato `relatorio-mutacao` do CI.
 
 ### Reflexão
 
