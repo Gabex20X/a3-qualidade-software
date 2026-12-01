@@ -8,9 +8,9 @@ Baseado na estrutura da IEEE 829 / ISO/IEC/IEEE 29119-3, adaptada ao tamanho do 
 |---|---|
 | Sistema | Finanças para Idosos e Jovens — API REST de gestão financeira pessoal |
 | Origem | Pré-projeto do grupo (Way Hub 2026/2), reduzido ao núcleo de regras de negócio |
-| Versão testada | 0.1.0 (a versão final é a da tag de entrega, `v1.0.0`) |
+| Versão testada | 1.0.0 (tag de entrega `v1.0.0`) |
 | Repositório | https://github.com/Gabex20X/a3-qualidade-software |
-| Responsáveis | _a preencher (nome e RA de cada integrante)_ |
+| Responsáveis | Gabriel Freitas (1292511102), João Vitor (1292518870), Eduardo Borba (1292518928), Henrique Jacques (1292627280), Matheus Silveira (1292511271) |
 | Documentos relacionados | [casos-de-teste.md](casos-de-teste.md), [relatorio-testes.md](relatorio-testes.md), [README.md](README.md) |
 
 ## 2. Escopo
@@ -80,7 +80,7 @@ A data de referência dos testes ("hoje") é **03/12/2026**, fixada pelo relógi
 
 | ID | Requisito | Como medir |
 |---|---|---|
-| RNF-01 | Toda resposta da API em até **300 ms**, com o banco local e até 100 transações por usuário | Asserção `pm.response.responseTime < 300` na coleção Newman |
+| RNF-01 | A listagem de transações de um usuário com **100 transações** responde em até **300 ms** (banco local, contêiner) | Asserção `pm.response.responseTime < 300` no CT-23 da coleção Newman |
 | RNF-02 | Entrada inválida nunca gera erro 500: sempre 4xx com corpo JSON `{"erro": "..."}` | Casos negativos de API e de integração (CT-22) |
 | RNF-03 | Valores monetários sem perda de precisão: centavos preservados na gravação e na leitura | Teste de integração com o SQLite (ida e volta de 0,01 e 1.000.000,00) |
 | RNF-04 | A suíte roda numa máquina que tenha só o Docker, em até **5 minutos** (com cache) | `docker compose run --rm testes` em cópia limpa e no job `docker` do CI |
@@ -133,7 +133,7 @@ A data de referência dos testes ("hoje") é **03/12/2026**, fixada pelo relógi
 | SQLite JDBC | 3.47.1.0 | Banco de dados |
 | Gson | 2.11.0 | JSON da API |
 | Docker + Docker Compose | Engine 24+ / Compose v2 | Execução reprodutível (`app`, `testes`, `newman`) |
-| Postman / Newman | Coleção v2.1 / Newman 6 | Testes de API |
+| Postman / Newman | Coleção v2.1 / imagem `postman/newman:6-alpine` | Testes de API |
 | GitHub Actions | `ubuntu-latest` | Integração contínua |
 | GitHub Issues | — | Registro de defeitos |
 | Claude Code | Claude Opus 5.5 | Agente de IA (ver "Uso de IA" no README) |
@@ -157,14 +157,16 @@ Probabilidade (P) e Impacto (I): A = alto, M = médio, B = baixo.
 
 ## 8. Cronograma e responsabilidades
 
-| Período | Atividade | Responsável |
-|---|---|---|
-| 16/11 | Fase 1: sistema, Docker e CI | _a preencher_ |
-| 17/11 – 19/11 | Fase 2: plano de teste e casos de teste; revisão por pares | _a preencher_ |
-| 20/11 – 25/11 | Fase 3: testes unitários, de integração e de mutação; cobertura ≥ 70% | _a preencher_ |
-| 26/11 – 28/11 | Fase 4: coleção Postman + Newman; CI completo | _a preencher_ |
-| 29/11 – 02/12 | Fase 5: relatório, Uso de IA, cópia limpa, tag `v1.0.0` e ensaio | _a preencher_ |
-| 03/12 | Entrega no Anima Hub | _a preencher_ |
+O cronograma planejado atrasou alguns dias na Fase 3. A coluna "Realizado" vem das datas do histórico do Git.
+
+| Fase | Planejado | Realizado | Responsáveis |
+|---|---|---|---|
+| 1. Sistema, Docker e CI | 16/11 | 16/11 | Gabriel |
+| 2. Plano e casos de teste; revisão por pares | 17/11 – 19/11 | 23/11 (commit); revisão em 27/11 | Matheus, Gabriel |
+| 3. Testes unitários, de integração e de mutação; cobertura ≥ 70% | 20/11 – 25/11 | 26/11 – 29/11 | João Vitor, Eduardo |
+| 4. Coleção Postman + Newman; CI completo | 26/11 – 28/11 | 30/11 | Gabriel, Henrique |
+| 5. Relatório, Uso de IA, cópia limpa e tag `v1.0.0` | 29/11 – 02/12 | 01/12 – 02/12 | Henrique, Gabriel |
+| Entrega no Anima Hub | 03/12 | — | Gabriel |
 
 ## 9. Métricas coletadas
 
