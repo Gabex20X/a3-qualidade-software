@@ -84,26 +84,27 @@ plano-de-teste.md                 escopo, estratégia, critérios, riscos
 casos-de-teste.md                 24 casos com técnica e rastreabilidade
 scripts/                          mutação manual e rastreabilidade
 postman/                          coleção + environments (docker e local)
-relatorio-testes.md               (próxima fase)
+relatorio-testes.md               execução, cobertura lida, defeitos, métricas e conclusão
 ```
 
 ## Uso de IA
 
 - **Ferramenta e modelo:** Claude Code (Anthropic), modelo Claude Opus 5.5.
 - **Memória do projeto:** [AGENTS.md](AGENTS.md).
+- **Skills:** nenhuma skill específica; o agente trabalhou com os arquivos do repositório e o `AGENTS.md`.
+- **Commits pelo agente:** o `AGENTS.md` diz que o agente não faz commit nem push. Na prática, alguns commits e pushes foram executados pelo agente **a pedido de um integrante**, depois de mostrar a mensagem e receber aprovação; os demais foram feitos pelos próprios integrantes.
 
 ### Registros
 
 | # | Artefato | Pedido (resumo) | O que o agente errou ou omitiu | O que o grupo fez |
 |---|---|---|---|---|
-| 1 | Código do sistema | Gerar o esqueleto da API Java a partir do pré-projeto | Gerou ~1.270 linhas no sistema, acima da faixa de 300–700 sugerida no enunciado | _a preencher após a revisão do grupo_ |
-| 2 | Plano de teste | Escrever o plano (escopo, estratégia, critérios, riscos) a partir do pré-projeto e do código | _a preencher após a revisão do grupo_ | _a preencher_ |
+| 1 | Código do sistema | Gerar o esqueleto da API Java a partir do pré-projeto | Gerou ~1.270 linhas no sistema, acima da faixa de 300–700 sugerida no enunciado; usou uma mensagem de erro genérica ("valor") para todos os campos monetários, origem do DEF-01 | Manteve o código, porque o esforço devia ir para os testes; registrou o DEF-01 no relatório, com a correção proposta |
+| 2 | Plano de teste | Escrever o plano (escopo, estratégia, critérios, riscos) a partir do pré-projeto e do código | Escreveu o RNF-01 como "toda resposta em até 300 ms", mas a coleção só mede a listagem de 100 transações (CT-23); o cronograma ficou otimista e com os responsáveis em branco | Reescreveu o RNF-01 de acordo com o que é medido; trocou o cronograma por planejado × realizado, com as datas do Git, e preencheu os responsáveis |
 | 3 | Casos de teste | Derivar 15+ casos por valor-limite, partição e tabela de decisão, com rastreabilidade | Citou como exemplo um teste que não existe (`ct06_valorNosLimites`; o real é `ct06_valor_nosLimites`); usou "U" tanto para o usuário U quanto para o nível unitário; a coluna de nível ficou desatualizada depois da automação; texto ambíguo no CT-04 ("a) a e)"); não percebeu que a mensagem de erro do limite fala em "valor" (DEF-01) | Conferiu os resultados esperados contra a API (36 verificações); na revisão (27/11), corrigiu exemplo, legenda, níveis e texto, e registrou o DEF-01 |
-| 4 | Testes automatizados | Automatizar os casos em JUnit (unitário com Mockito, integração com SQLite e HTTP) e criar a mutação manual | _a preencher após a revisão do grupo_ | Suíte validada pela mutação: 21/21 mutantes detectados |
-| 5 | Coleção Postman | Criar a coleção com CRUD, negativos e asserções, rodando no Newman pelo Docker Compose | _a preencher após a revisão do grupo_ | Coleção executada contra a API (164 requisições, 0 falhas); rodando sem a data fixa, 4 asserções falharam, como esperado |
-| 6 | Workflow do CI | Adicionar o job de Newman e a checagem de rastreabilidade ao GitHub Actions | _a preencher após a revisão do grupo_ | _a preencher_ |
+| 4 | Testes automatizados | Automatizar os casos em JUnit (unitário com Mockito, integração com SQLite e HTTP) e criar a mutação manual | O script de rastreabilidade contava o método auxiliar `despesa` como "teste sem caso" (falso positivo); faltaram testes para o campo `paga` enviado pela API e para `categoria`/`descricao` ausentes (achado na leitura da cobertura); o teste `saude_respondeOk` não cita caso | Corrigiu o script; validou a suíte pela mutação (21/21 mutantes detectados); documentou as lacunas e o risco delas no relatório |
+| 5 | Coleção Postman | Criar a coleção com CRUD, negativos e asserções, rodando no Newman pelo Docker Compose | O script de rastreabilidade contava as menções a `[CT-xx]` dentro dos scripts da coleção, e não só os nomes das requisições (o CT-23 aparecia 4 vezes para 3 requisições) | Executou a coleção contra a API (164 requisições, 0 falhas); rodando sem a data fixa, 4 asserções falharam, como esperado; corrigiu a contagem para considerar só os nomes |
+| 6 | Workflow do CI | Adicionar o job de Newman e a checagem de rastreabilidade ao GitHub Actions | Nenhum erro encontrado na revisão | Conferiu o workflow contra os antipadrões da Aula 26: nenhum `continue-on-error`, nenhuma credencial, artefatos publicados com `upload-artifact`; os 4 jobs ficaram verdes |
 
-_Os demais registros são adicionados conforme o projeto avança. Mínimo: 5 linhas, 4 tipos de artefato e 2 erros reais._
 
 ### Testes do agente quebrados de propósito
 
@@ -114,4 +115,6 @@ O relatório sai em `target/mutacao.txt` e no artefato `relatorio-mutacao` do CI
 
 ### Reflexão
 
-_A preencher no fim do projeto._
+- **Onde a IA mais ajudou:** no volume. Plano, 24 casos, 113 testes JUnit, a coleção com 65 requisições, o Docker e o CI saíram em poucos dias, e o agente manteve a rastreabilidade (`ctXX_` / `[CT-XX]`) consistente entre os artefatos.
+- **Onde mais errou:** em detalhes de consistência entre documentos e realidade (exemplos de nomes que não existiam, RNF escrito diferente do que era medido, contagens do script) e no tamanho do sistema, maior que o necessário. Nenhum desses erros apareceria rodando os testes: só a revisão e a leitura da cobertura os encontraram.
+- **O que faríamos diferente:** revisar cada artefato logo depois de gerado, em vez de no fim; pedir um sistema menor desde o início; e incluir na coleção os caminhos que a cobertura mostrou como não exercitados.
