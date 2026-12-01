@@ -6,7 +6,7 @@
 
     <groupId>br.edu.financas</groupId>
     <artifactId>financas-api</artifactId>
-    <version>0.1.0</version>
+    <version>1.0.0</version>
     <packaging>jar</packaging>
     <name>Financas Idosos e Jovens - API</name>
 

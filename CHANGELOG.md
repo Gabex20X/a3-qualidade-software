@@ -2,7 +2,25 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e versionamento [SemVer](https://semver.org/lang/pt-BR/).
 
-## [Nao publicado]
+## [1.0.0] - 2026-12-02
+
+Versao de entrega da A3.
+
+### Adicionado
+- Relatorio de testes (`relatorio-testes.md`): escopo executado, resumo da execucao, cobertura lida, defeitos, metricas e conclusao.
+- Secao "Uso de IA" do README completa: 6 registros com erros reais encontrados, reflexao.
+
+### Alterado
+- Plano de teste: responsaveis, cronograma planejado x realizado e RNF-01 alinhado ao que e medido (CT-23).
+- Versao do projeto: 1.0.0.
+
+### Corrigido
+- `scripts/rastreabilidade.sh` passa a contar so os nomes das requisicoes Postman, e nao as mencoes dentro dos scripts.
+
+### Conhecido
+- DEF-01 (baixa): a mensagem de erro de `limite` e `valorAlvo` invalidos fala em "valor". Nao corrigido nesta versao.
+
+## [0.4.0] - 2026-11-30 (fases 1 a 4)
 
 ### Adicionado
 - Esqueleto do sistema: API REST de financas pessoais (usuarios, transacoes, orcamentos, contas, familiares, metas).
